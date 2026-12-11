@@ -524,7 +524,63 @@ details summary{cursor:pointer;font-weight:700;color:var(--t2)}
   .bop .ab,.happy .ab,.sad .ab{animation-duration:.01s}
 }
 @media (max-height:520px){.drums,.drums.teams{height:clamp(70px,20vh,120px)}.phase{font-size:1.2em}.runner{min-height:90px}}
+/* ---------- PK 闖關地圖 ---------- */
+#scr-title #b-pk{grid-column:1 / -1}
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:1em;max-width:1000px;width:100%;margin:0 auto}
+.pkbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;font-family:var(--f-disp);font-size:1.5em;min-height:8.5em;padding:1em .8em;text-align:center;cursor:pointer;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink)}
+.pkbig small{font-family:var(--f-body);font-size:.6em;color:var(--ink-soft)}
+.pkbig:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.pkfoot{display:flex;flex-direction:column;align-items:center;gap:.6em;max-width:1000px;width:100%;margin:0 auto}
+.pktv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:1em;align-items:start;max-width:1500px;width:100%;margin:0 auto}
+@media (max-width:820px){.pktv{grid-template-columns:minmax(0,1fr)}}
+.pkside{display:flex;flex-direction:column;align-items:center;gap:.7em;padding:1em;text-align:center}
+.pkcode{font-family:var(--f-disp);font-size:1.2em;margin:0}
+.pkcode b{display:block;font-family:var(--f-num);font-size:3.4em;line-height:1.2;letter-spacing:.16em;background:var(--sun);border:3px solid var(--ink);border-radius:18px;padding:0 .3em;margin-top:.1em;box-shadow:0 4px 0 var(--ink)}
+.pkqr{width:min(64vw,290px);aspect-ratio:1;height:auto;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:6px}
+.pkmain{display:flex;flex-direction:column;gap:1em;min-width:0}
+.pkpath{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7em;padding:1em}
+@media (max-width:820px){.pkpath{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pkn{position:relative;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:.25em;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:.5em .4em;min-height:7.5em;text-align:center;box-shadow:0 4px 0 var(--ink);font-size:.9em;cursor:pointer}
+.pkn:disabled{cursor:not-allowed}
+.pkn .pno{font-family:var(--f-num);font-weight:700;color:var(--ink-soft);font-size:.85em}
+.pkn .pnm{font-family:var(--f-disp);font-size:1.15em;line-height:1.2}
+.pkn .pcrown{font-weight:700;font-size:.95em;background:#fff3b0;border:2px solid var(--ink);border-radius:999px;padding:0 .5em;white-space:nowrap}
+.pkn .pseats{display:flex;flex-wrap:wrap;gap:.2em;justify-content:center;min-height:1.6em}
+.pkn .pseats i{font-style:normal;font-family:var(--f-num);font-weight:700;font-size:.9em;background:var(--paper-2);border:2px solid var(--ink);border-radius:999px;padding:0 .45em}
+.pkn.lock{background:#ece8f2;box-shadow:0 2px 0 var(--ink)}
+.pkn.lock .pnm::before{content:"🔒 "}
+.pkn.cur{background:#fff8d6}
+.pkn.celebrate{animation:pkcel 2.6s ease-out}
+.pkn.celebrate .pcrown{animation:pkbounce .5s ease-in-out infinite alternate}
+@keyframes pkcel{0%{transform:scale(1)}12%{transform:scale(1.14) rotate(-3deg);background:#fff3b0}30%{transform:scale(1.1) rotate(3deg)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes pkbounce{to{transform:translateY(-5px) scale(1.08)}}
+.pkboard{padding:1em}
+.pkboard .sec-t{margin:0 0 .4em}
+.pkrow{display:grid;grid-template-columns:2em 4.6em minmax(0,1fr) 5.6em;align-items:center;gap:.5em;padding:.35em .5em;border-bottom:2px dashed #d9d0e6;font-size:.95em}
+.pkrow .pos{font-family:var(--f-num);font-weight:700;font-size:1.3em;text-align:center}
+.pkrow .sx{font-family:var(--f-num);font-weight:700}
+.pkrow .pv{text-align:right;font-family:var(--f-num);font-weight:700;font-variant-numeric:tabular-nums}
+.pkrow:first-child{background:#fff8d6;border-radius:12px}
+.seatgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.4em,1fr));gap:.5em}
+.seatgrid button{font-family:var(--f-num);font-weight:700;font-size:1.3em;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:.3em 0;cursor:pointer;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.seatgrid button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.seatgrid button.taken{background:#ffe9c7}
+.pkpanel{display:flex;flex-direction:column;gap:.8em;padding:1.1em 1.2em;max-width:1000px;width:100%;margin:0 auto}
+.pkpanel p{margin:0}
+.pkrowin{display:flex;gap:.6em;flex-wrap:wrap;align-items:center}
+.pkcode-in{font-family:var(--f-num);font-weight:700;font-size:1.6em;letter-spacing:.2em;text-transform:uppercase;width:6.2em;text-align:center;border:3px solid var(--ink);border-radius:14px;padding:.1em .3em;color:var(--ink)}
+#pk-video{width:min(80vw,420px);aspect-ratio:4/3;height:auto;background:#000;border:3px solid var(--ink);border-radius:16px;object-fit:cover}
+.pk-res{background:#fffbe6;border:3px dashed var(--ink-soft);border-radius:16px;padding:.6em .9em;font-weight:700;text-align:center;min-height:2.4em}
+.pkban{background:#ffd6d6;border:3px solid var(--ink);border-radius:16px;padding:.5em 1em;font-family:var(--f-disp);font-size:1.4em;text-align:center}
+.pkme{display:flex;flex-direction:column;align-items:center;gap:.5em;text-align:center;padding:1em}
+.pkseat{font-family:var(--f-disp);font-size:1.3em;margin:0}
+.pkseat b{font-family:var(--f-num);font-size:1.5em;background:var(--sun);border:3px solid var(--ink);border-radius:14px;padding:0 .3em}
+#pk-cd{pointer-events:none;background:rgba(59,42,82,.35)}
+.pkcdn{font-family:var(--f-num);font-weight:700;font-size:min(40vmin,300px);line-height:1;color:var(--sun);-webkit-text-stroke:min(1.4vmin,10px) var(--ink);paint-order:stroke fill}
+.pkcdn.go{font-family:var(--f-disp);font-weight:400;font-size:min(20vmin,170px);color:var(--grass)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 </head>
 <body>
 
@@ -632,6 +688,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--t2)}
       <button class="btn alt" id="b-shop">角色小屋</button>
       <button class="btn alt" id="b-badge">徽章</button>
       <button class="btn alt" id="b-set">設定</button>
+      <button class="btn pk" id="b-pk" type="button">👫 PK 模式：全班一起闖關比賽</button>
     </div>
   </section>
 
@@ -753,6 +810,62 @@ details summary{cursor:pointer;font-weight:700;color:var(--t2)}
     <div class="card res" id="res"></div>
   </section>
 
+  <section id="scr-pk" class="screen" hidden>
+    <div class="bar"><button class="btn sm alt" data-go="scr-title">← 首頁</button><h2>PK 模式</h2></div>
+    <div class="pkfoot">
+      <p class="note-s" style="text-align:center">全班一起闖關比賽：老師用電視開房間，同學用平板掃 QR 碼加入。</p>
+      <div class="pkgrid">
+        <button class="pkbig" id="pk-host" type="button">📺 老師：開新房間<small>電視上會出現 QR 碼和 4 個字</small></button>
+        <button class="pkbig" id="pk-join" type="button">🧒 同學：加入房間<small>掃 QR 碼，或輸入 4 個字</small></button>
+      </div>
+      <div id="pk-resume" class="pkgrid" style="grid-template-columns:1fr"></div>
+      <p class="err" id="pk-home-msg"></p>
+    </div>
+  </section>
+  <section id="scr-pk-tv" class="screen" hidden>
+    <div class="bar"><button class="btn sm alt" id="tv-home" type="button">← PK 首頁</button><h2>闖關地圖</h2><span class="spacer"></span><span class="sc" id="tv-count"></span></div>
+    <div class="pktv">
+      <div class="card pkside">
+        <div class="pkcode">房間代碼<b id="tv-code">----</b></div>
+        <img class="pkqr" id="tv-qr" alt="加入比賽的 QR 碼">
+        <p class="note-s" id="tv-qrmsg"></p>
+        <button class="btn big go" id="tv-start" type="button">▶ 開始（3 秒倒數）</button>
+        <button class="btn warn" id="tv-end" type="button">結束比賽</button>
+        <div class="pkban" id="tv-ended" hidden>比賽已結束</div>
+        <p class="err" id="tv-msg"></p>
+      </div>
+      <div class="pkmain">
+        <div class="card pkpath" id="tv-path"></div>
+        <div class="card pkboard"><h3 class="sec-t">排行榜（前 10 名）</h3><div id="tv-board"></div></div>
+      </div>
+    </div>
+  </section>
+  <section id="scr-pk-join" class="screen" hidden>
+    <div class="bar"><button class="btn sm alt" id="pj-back" type="button">← 返回</button><h2>加入比賽</h2></div>
+    <div class="card pkpanel" id="pj-step1">
+      <p><b>① 掃描電視上的 QR 碼</b>，或在下面輸入電視上的 4 個字</p>
+      <div class="pkrowin"><button class="btn big go" id="pj-scan" type="button">📷 掃描加入</button></div>
+      <div class="pkrowin"><input id="pj-code" class="pkcode-in" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="房間代碼"><button class="btn go" id="pj-go" type="button">加入</button></div>
+      <p class="err" id="pj-msg"></p>
+    </div>
+    <div class="card pkpanel" id="pj-step2" hidden>
+      <p><b>② 選你的座號</b></p>
+      <div class="seatgrid" id="pj-seats"></div>
+      <p class="err" id="pj-msg2"></p>
+    </div>
+  </section>
+  <section id="scr-pk-me" class="screen" hidden>
+    <div class="bar"><button class="btn sm alt" id="me-home" type="button">← PK 首頁</button><h2 id="me-title">PK 闖關</h2><span class="spacer"></span><button class="btn sm alt" id="me-leave" type="button">離開房間</button></div>
+    <div class="card pkme"><p class="pkseat">我的座號 <b id="me-seat">--</b></p><div id="me-next"></div><div class="pkban" id="me-ended" hidden>比賽已結束</div><p class="err" id="me-msg"></p></div>
+    <div class="card pkpath" id="me-path"></div>
+  </section>
+  <div class="ov" id="pk-scan" hidden role="dialog" aria-modal="true"><div class="card dlg" style="align-items:center;text-align:center">
+    <h3>對準電視上的 QR 碼</h3>
+    <video id="pk-video" playsinline muted></video>
+    <p class="note-s" id="pk-scan-msg"></p>
+    <div class="row"><button class="btn alt" id="pk-scan-x" type="button">取消</button></div>
+  </div></div>
+  <div class="ov" id="pk-cd" hidden><div class="pkcdn" id="pk-cdnum">3</div></div>
   <div class="toast" id="toast" hidden></div>
   <div class="ov" id="tut-ov" hidden role="dialog" aria-modal="true" aria-labelledby="tut-title">
     <div class="card dlg tutbox">
@@ -792,7 +905,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--t2)}
             <li><b>找到資料庫</b>：左側選單找「Databases &amp; Storage（資料庫與儲存空間）」→「Realtime Database」。舊版畫面可能在「建構／Build」底下。按「建立資料庫／Create database」。</li>
             <li><b>選位置</b>：「Realtime Database 位置」選「新加坡 Singapore (asia-southeast1)」，離台灣最近，按「下一步」。</li>
             <li><b>選規則模式</b>：選「以鎖定模式啟動／Start in locked mode」，按「啟用／Enable」。不要選測試模式，測試模式 30 天後會自動鎖起來。</li>
-            <li><b>改規則</b>：上方點「規則／Rules」分頁，把框裡原本的文字全部刪掉，貼上下面這段，再按右上角藍色的「發布／Publish」：<textarea id="rules-code" rows="3" readonly>{"rules":{"rhythmtown":{"$room":{".read":true,".write":true}}}}</textarea><button class="btn sm alt" id="rules-copy" type="button">複製規則</button></li>
+            <li><b>改規則</b>：上方點「規則／Rules」分頁，把框裡原本的文字全部刪掉，貼上下面這段，再按右上角藍色的「發布／Publish」：<textarea id="rules-code" rows="3" readonly>{"rules":{"rhythmtown":{"$room":{".read":true,".write":true}},"pk":{".read":true,"$room":{".validate":"$room.matches(/^[A-HJ-KMNP-Z2-9]{4}$/)","created":{".write":"!data.exists()",".validate":"newData.isNumber()"},"touched":{".write":"!data.exists() || now - data.val() < 1800000",".validate":"newData.isNumber()"},"start":{".write":"!root.child('pk').child($room).child('ended').exists()",".validate":"newData.isNumber()"},"ended":{".write":"!data.exists()",".validate":"newData.val() == true"},"players":{"$seat":{".write":"$seat.matches(/^(0[1-9]|[12][0-9]|3[0-9]|40)$/) && !root.child('pk').child($room).child('ended').exists() && root.child('pk').child($room).child('touched').exists() && now - root.child('pk').child($room).child('touched').val() < 1800000",".validate":"newData.hasChildren(['level', 'updated'])","level":{".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"},"best":{"$i":{".validate":"$i.matches(/^[0-9]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"}},"at":{"$i":{".validate":"$i.matches(/^[0-9]$/) && newData.isNumber()"}},"updated":{".validate":"newData.isNumber()"},"$unknownSeatField":{".validate":false}}},"$other":{".validate":false}}}}}</textarea><button class="btn sm alt" id="rules-copy" type="button">複製規則</button></li>
             <li><b>複製網址</b>：點回「資料／Data」分頁，資料區最上方有一行 https:// 開頭的網址（旁邊有連結圖示），例如 https://rhythm-town-1a2b3-default-rtdb.asia-southeast1.firebasedatabase.app。整行複製，最後面不要多帶 / 或其他文字。</li>
             <li><b>連線</b>：回到這個畫面，把網址貼到「Firebase 資料庫網址」，自己取一個房間代碼（英文、數字、- 或 _，4 個字以上），按「連線」。看到 🟢 就成功了。</li>
             <li><b>平板加入</b>：在電腦按「產生平板連線碼」，用 LINE 或 Google Classroom 傳到平板，在平板打開同一個畫面，貼到「匯入」框，按「讀取」再按「連線」。</li>
@@ -2626,7 +2739,7 @@ function finish(){
   clearBig();G.running=false;clearInterval(G.timer);try{G.wl&&G.wl.release()}catch(e){}
   const accs=G.stats.map(acc),best=Math.max(...accs),stars=starOf(best);
   const book=G.sight?S.starsS:S.stars;
-  if(G.mode==='level')book[G.lv.id]=Math.max(book[G.lv.id]||0,stars);
+  if(G.mode==='level'&&!G.pk)book[G.lv.id]=Math.max(book[G.lv.id]||0,stars);
   // rewards
   const runCoins=G.stats.reduce((a,x)=>a+x.coins,0),chest=stars*10;
   const pays=[];
@@ -2671,16 +2784,18 @@ function finish(){
     <div class="rw"><small>Lv.${LI.lv}・還差 ${LI.need-LI.rem} 經驗升級</small><b>全班 🪙 ${S.coins}</b></div>
   </div>`;
   if(nb.length)h+=`<div class="newb">${nb.map((b,i)=>`<span class="bdg" style="animation-delay:${.3+i*.15}s">${b.i} ${b.n}</span>`).join('')}</div>`;
-  const hasNext=G.mode==='level'&&G.lv.id<LV.length&&unlocked(G.lv.id+1);
+  const hasNext=G.mode==='level'&&!G.pk&&G.lv.id<LV.length&&unlocked(G.lv.id+1);
+  if(G.pk)h+='<div class="pk-res" id="pk-res">成績送出中…</div>';
   h+=`<div class="row"><button class="btn alt" id="r-again">再玩一次</button>${hasNext?'<button class="btn go" id="r-next">下一關 →</button>':''}<button class="btn" id="r-farm" style="background:var(--sun)">去農場</button><button class="btn pk" id="r-shop">角色小屋</button><button class="btn alt" id="r-back">${(G.mode==='level'||(G.mode==='review'&&G.from==='level'))?'回地圖':'回選單'}</button></div>`;
   h=`<span class="clsbtn" style="box-shadow:none;cursor:default">🏫 ${esc(className())}</span>`+h;
   $('#res').innerHTML=h;
+  if(G.pk)pkSubmitShow(G.pk,Math.round(best*100));
   const cfg=G;
   bindReview(errs,cfg);
   const fromLevel=cfg.mode==='level'||(cfg.mode==='review'&&cfg.from==='level');
-  $('#r-again').onclick=()=>launch(cfg.mode==='review'?Object.assign({},cfg):Object.assign({},cfg,{teams:S.players,nRounds:cfg.baseRounds}));
+  $('#r-again').onclick=()=>cfg.pk?pkPlay(cfg.pk.idx):launch(cfg.mode==='review'?Object.assign({},cfg):Object.assign({},cfg,{teams:S.players,nRounds:cfg.baseRounds}));
   if(hasNext)$('#r-next').onclick=()=>openIntro(cfg.lv.id+1);
-  $('#r-back').onclick=()=>fromLevel?openMap():openCustom();
+  $('#r-back').onclick=()=>cfg.pk?pkOpenMe():fromLevel?openMap():openCustom();
   $('#r-shop').onclick=()=>openShop(fromLevel?'map':'title');
   $('#r-farm').onclick=()=>openFarm(fromLevel?'map':'title',cfg.teams>1?0:(pays[0].o));
   setTimeout(()=>show('scr-result'),350);
@@ -2693,7 +2808,7 @@ $('#b-pause').onclick=pause;
 $('#b-resume').onclick=()=>{ensureAC();AC.resume().catch(()=>{});G.paused=false;G.lastCT=0;G.stallT=0;G.wdT=0;$('#pause-ov').hidden=true;$('#scr-play').classList.remove('paused');
   const svg=$('#nota svg');if(svg&&G.hidWas)svg.classList.add('hide');G.hidWas=false;wake()};
 $('#b-restart').onclick=()=>{const c=G;$('#pause-ov').hidden=true;AC.resume().then(()=>launch(Object.assign({},c,{nRounds:c.baseRounds})))};
-$('#b-quit').onclick=()=>{const c=G;$('#pause-ov').hidden=true;stopGame();c.mode==='level'?openIntro(c.lv.id):openCustom()};
+$('#b-quit').onclick=()=>{const c=G;$('#pause-ov').hidden=true;stopGame();c.pk?pkOpenMe():(c.mode==='level'?openIntro(c.lv.id):openCustom())};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(G&&G.running)wake()});
 function wake(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(G)G.wl=l}).catch(()=>{})}catch(e){}}
 
@@ -2710,6 +2825,288 @@ document.addEventListener('keydown',e=>{
   if(G.teams===1||G.turn){if(k===' '||k==='enter'||/^[a-z0-9]$/.test(k)){e.preventDefault();tap(activeTeam())}return}
   TEAM.slice(0,G.teams).forEach((t,i)=>{if(t.k.includes(k)){e.preventDefault();tap(i)}});
 });
+
+/* ================= PK 闖關地圖（老師電視 + 學生平板，共用同一個 Firebase 資料庫） ================= */
+const PK_TTL=30*60e3, PK_PASS=80, PK_NLV=10, PK_TICK=2000, PK_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PK_SEATS=Array.from({length:40},(_,i)=>String(i+1).padStart(2,'0'));
+const PK_NODB='還沒有連到雲端資料庫。請先到「設定 → 跨裝置同步」填入資料庫網址並連線（老師電視和同學平板都要連）。';
+const PK_EXTRA=[
+  {name:'彩虹森林',animal:'fox',item:'🌈',bpm:92,desc:'所有節奏混在一起，速度快一點點。'},
+  {name:'星光音樂廳',animal:'panda',item:'⭐',bpm:96,desc:'最後的大考驗！全部節奏都要會。'}
+];
+// 10 levels: 1-8 reuse the LV progression (pool grows one textbook step at a time); 9-10 mix every pattern
+const PK_LV=Array.from({length:PK_NLV},(_,i)=>{
+  if(i<LV.length){const l=LV[i];return {idx:i,id:i+1,name:l.name,animal:l.animal,item:l.item,bpm:l.bpm,desc:l.desc,sc:l.sc,newp:l.newp.slice(),pool:LV.slice(0,i+1).flatMap(x=>x.newp),map:MAPS[l.id]}}
+  const e=PK_EXTRA[i-LV.length];
+  return {idx:i,id:i+1,name:e.name,animal:e.animal,item:e.item,bpm:e.bpm,desc:e.desc,sc:LV[LV.length-1].sc,newp:[],pool:ORDER.slice(),map:MAPS[8]};
+});
+let pkJ=null, pkLast=null, pkTvCode='', pkTvT=0, pkBeatT=0, pkTickT=0, pkCD=0, pkSeenStart=0, pkLordSeats=[], pkCeleb={}, pkCam=null, pkCamT=0, pkCanvas=null;
+function pkSet(el,html){const e=typeof el==='string'?$(el):el;if(e&&e._pk!==html){e._pk=html;e.innerHTML=html}}
+function pkDB(){return S.sync&&S.sync.url?String(S.sync.url).trim().replace(/\/+$/,''):''}
+function pkRef(p){return pkDB()+'/pk/'+p+'.json'}
+function pkGet(p){return getJSON(pkRef(p))}
+function pkRand(){let s='';for(let i=0;i<4;i++)s+=PK_CHARS[Math.floor(Math.random()*PK_CHARS.length)];return s}
+function pkExpired(r){return !r||!r.touched||Date.now()-r.touched>PK_TTL}
+function pkUrl(code){return location.origin+location.pathname+'?pk='+code}
+function pkParse(t){const s=String(t||'').trim();const m=s.match(/[?&]pk=([A-Za-z0-9]{4})(?![A-Za-z0-9])/i);if(m)return m[1].toUpperCase();return /^[A-Za-z0-9]{4}$/.test(s)?s.toUpperCase():null}
+function pkStopTimers(){clearInterval(pkTvT);clearInterval(pkBeatT);clearInterval(pkTickT);pkTvT=pkBeatT=pkTickT=0}
+function pkPlayers(r){const o=(r&&r.players)||{};return Object.keys(o).filter(k=>/^\d\d$/.test(k)).sort().map(seat=>{const p=o[seat]||{};return {seat,level:Math.min(PK_NLV-1,Math.max(0,p.level|0)),best:p.best||{},at:p.at||{},updated:p.updated||0}})}
+function pkBestAt(p,i){const v=p.best[i];return typeof v==='number'?v:null}
+function pkCleared(p){let n=0;for(let i=0;i<PK_NLV;i++){const v=pkBestAt(p,i);if(v!==null&&v>=PK_PASS)n++}return n}
+function pkAvg(p){let s=0,n=0;for(let i=0;i<PK_NLV;i++){const v=pkBestAt(p,i);if(v!==null){s+=v;n++}}return n?Math.round(s/n):0}
+// lord = highest accuracy on that level; ties go to the earlier achiever (smaller at-time), then smaller seat
+function pkLordsOf(list){return Array.from({length:PK_NLV},(_,i)=>{let w=null;list.forEach(p=>{const a=pkBestAt(p,i);if(a===null)return;const t=p.at[i]||p.updated||0;if(!w||a>w.a||(a===w.a&&(t<w.t||(t===w.t&&p.seat<w.seat))))w={seat:p.seat,a,t}});return w})}
+function pkRank(list){return list.slice().sort((a,b)=>(pkCleared(b)-pkCleared(a))||(pkAvg(b)-pkAvg(a))||(a.seat<b.seat?-1:1))}
+function pkCountdown(at,done){
+  const ov=$('#pk-cd'),num=$('#pk-cdnum');ov.hidden=false;clearInterval(pkCD);
+  const step=()=>{const ms=at-Date.now();
+    if(ms>0){num.classList.remove('go');num.textContent=String(Math.ceil(ms/1000))}
+    else{clearInterval(pkCD);pkCD=0;num.classList.add('go');num.textContent='出發！';setTimeout(()=>{ov.hidden=true;num.classList.remove('go');done&&done()},600)}};
+  step();if(at>Date.now())pkCD=setInterval(step,100);
+}
+
+/* ----- teacher TV ----- */
+function pkOpenHome(){setScene(SC0);pkStopTimers();pkScanStop();$('#pk-home-msg').textContent='';pkDrawHome();show('scr-pk')}
+function pkDrawHome(){
+  let h='';
+  if(S.pkHost)h+=`<button class="btn go big" id="pk-back-tv" type="button">📺 回到老師電視（房間 ${esc(S.pkHost)}）</button>`;
+  if(S.pk&&S.pk.room)h+=`<button class="btn big" id="pk-back-me" type="button">🧒 回到我的座位（${esc(S.pk.seat)} 號）</button>`;
+  pkSet('#pk-resume',h);
+  if(S.pkHost)$('#pk-back-tv').onclick=()=>pkOpenTv(S.pkHost);
+  if(S.pk&&S.pk.room)$('#pk-back-me').onclick=()=>pkOpenMe();
+}
+async function pkHostNew(){
+  const msg=$('#pk-home-msg');
+  if(!pkDB()){msg.textContent=PK_NODB;return}
+  msg.textContent='建立房間中…';
+  try{
+    let code='';
+    for(let k=0;k<8&&!code;k++){const c=pkRand();if(!(await pkGet(c)))code=c}
+    if(!code){msg.textContent='房間代碼用太多了，請再按一次';return}
+    await putJSON(pkRef(code+'/created'),Date.now());
+    await putJSON(pkRef(code+'/touched'),Date.now());
+    S.pkHost=code;save();pkOpenTv(code);
+  }catch(e){msg.textContent='連不上雲端資料庫，請檢查網路與設定'}
+}
+async function pkOpenTv(code){
+  pkStopTimers();pkScanStop();pkTvCode=code;pkLast=null;pkLordSeats=[];pkCeleb={};
+  setScene(SC0);
+  $('#tv-code').textContent=code;
+  let made=false;
+  try{if(typeof qrcode==='function'){const q=qrcode(0,'M');q.addData(pkUrl(code));q.make();$('#tv-qr').src=q.createDataURL(8,4);made=true}}catch(e){}
+  if(!made)$('#tv-qr').removeAttribute('src');
+  $('#tv-qrmsg').textContent=made?'同學用平板掃這個 QR 碼，或輸入上面 4 個字':'QR 圖沒有載入（需要網路）。請同學直接輸入上面 4 個字';
+  $('#tv-msg').textContent='';$('#tv-end').disabled=false;$('#tv-ended').hidden=true;
+  show('scr-pk-tv');
+  await pkTvTick();
+  pkTvT=setInterval(pkTvTick,PK_TICK);
+  pkBeatT=setInterval(()=>{putJSON(pkRef(code+'/touched'),Date.now()).catch(()=>{})},60e3);
+}
+async function pkTvTick(){
+  if(!pkTvCode)return;
+  try{
+    const r=await pkGet(pkTvCode);
+    if(!r){$('#tv-msg').textContent='找不到這個房間，請回首頁重新開房';clearInterval(pkTvT);return}
+    if(pkExpired(r)){$('#tv-msg').textContent='這個房間已過期（超過 30 分鐘沒有動靜）。請回首頁開新房間';clearInterval(pkTvT);return}
+    pkLast=r;pkRenderTv(r);
+    $('#tv-end').disabled=!!r.ended;$('#tv-ended').hidden=!r.ended;
+  }catch(e){$('#tv-msg').textContent='連不上雲端資料庫，等一下會自動重試'}
+}
+function pkRenderTv(r){
+  const list=pkPlayers(r),lords=pkLordsOf(list),now=Date.now();
+  if(pkLordSeats.length){for(let i=0;i<PK_NLV;i++){const a=pkLordSeats[i],b=lords[i]&&lords[i].seat;if(b&&b!==a){pkCeleb[i]=now+2600;toast(`第 ${i+1} 關：${b} 號成為新領主！👑`)}}}
+  pkLordSeats=lords.map(w=>w?w.seat:null);
+  pkSet('#tv-path',PK_LV.map(L=>{const i=L.idx,here=list.filter(p=>p.level===i),w=lords[i],cel=(pkCeleb[i]||0)>now;
+    return `<div class="pkn${cel?' celebrate':''}" style="--c:${AN[L.animal].c}"><span class="pno">第 ${L.id} 關</span><span class="pnm">${L.item} ${esc(L.name)}</span><span class="pcrown">${w?`👑 ${esc(w.seat)} 號・${w.a}%`:'領主：還沒有'}</span><span class="pseats">${here.length?here.map(p=>`<i>${esc(p.seat)}</i>`).join(''):'<small>（目前沒有人）</small>'}</span></div>`}).join(''));
+  const rk=pkRank(list).slice(0,10);
+  pkSet('#tv-board',rk.length?rk.map((p,n)=>`<div class="pkrow"><span class="pos">${n+1}</span><span class="sx">${esc(p.seat)} 號</span><span>${pkCleared(p)}/${PK_NLV} 關・${pkCleared(p)>=PK_NLV?'全部完成！':'目前第 '+(p.level+1)+' 關'}</span><span class="pv">平均 ${pkAvg(p)}%</span></div>`).join(''):'<p class="note-s">還沒有同學加入</p>');
+  $('#tv-count').textContent=`已加入 ${list.length} 人`;
+}
+async function pkTvStart(){
+  const msg=$('#tv-msg');msg.textContent='';
+  try{
+    const r=await pkGet(pkTvCode);
+    if(!r||pkExpired(r)){msg.textContent='房間已過期，請回首頁開新房間';return}
+    if(r.ended){msg.textContent='比賽已經結束，請回首頁開新房間';return}
+    if(!pkPlayers(r).length){msg.textContent='還沒有同學加入喔！';return}
+    const at=Date.now()+3000;
+    await putJSON(pkRef(pkTvCode+'/start'),at);
+    await putJSON(pkRef(pkTvCode+'/touched'),Date.now());
+    pkCountdown(at,()=>{msg.textContent='比賽開始！同學們加油'});
+  }catch(e){msg.textContent='連不上雲端資料庫'}
+}
+async function pkTvEnd(){
+  if(!confirm('確定要結束比賽嗎？結束後同學不能再送出成績。'))return;
+  try{await putJSON(pkRef(pkTvCode+'/ended'),true);await pkTvTick()}catch(e){$('#tv-msg').textContent='結束失敗，請檢查網路'}
+}
+
+/* ----- student join ----- */
+function pkOpenJoin(prefill){
+  pkStopTimers();pkScanStop();pkJ=null;
+  $('#pj-step1').hidden=false;$('#pj-step2').hidden=true;
+  $('#pj-msg').textContent='';$('#pj-msg2').textContent='';
+  $('#pj-code').value=prefill||'';
+  setScene(SC0);show('scr-pk-join');
+  if(prefill)pkJoinRoom(prefill);
+}
+async function pkJoinRoom(code){
+  const msg=$('#pj-msg');code=String(code||'').trim().toUpperCase();
+  if(!/^[A-HJ-KMNP-Z2-9]{4}$/.test(code)){msg.textContent='房間代碼是 4 個字（英文字母或數字），請再看一次電視';return}
+  if(!pkDB()){msg.textContent=PK_NODB;return}
+  msg.textContent='連線中…';
+  try{
+    const r=await pkGet(code);
+    if(!r||pkExpired(r)){msg.textContent='找不到這個房間，或房間已過期（超過 30 分鐘沒有動靜）';return}
+    if(r.ended){msg.textContent='比賽已經結束，不能再加入囉';return}
+    pkJ={room:code};msg.textContent='';
+    $('#pj-step1').hidden=true;$('#pj-step2').hidden=false;
+    pkSet('#pj-seats',PK_SEATS.map(s=>`<button type="button" class="${r.players&&r.players[s]?'taken':''}" data-seat="${s}">${s}</button>`).join(''));
+    $$('#pj-seats [data-seat]').forEach(b=>b.onclick=()=>pkTake(b.dataset.seat));
+  }catch(e){msg.textContent='連不上雲端資料庫，請確認這台平板已連線（設定 → 跨裝置同步）'}
+}
+async function pkTake(seat){
+  const msg=$('#pj-msg2');msg.textContent='';
+  try{
+    const r=await pkGet(pkJ.room);
+    if(!r||pkExpired(r)){msg.textContent='房間已過期，請回上一步重新加入';return}
+    if(r.ended){msg.textContent='比賽已經結束';return}
+    const old=(r.players||{})[seat]||null;
+    S.pk={room:pkJ.room,seat,level:old?Math.min(PK_NLV-1,old.level|0):0,best:(old&&old.best)||{},at:(old&&old.at)||{}};
+    await pkWritePlayer();save();pkOpenMe();
+  }catch(e){msg.textContent='連不上雲端資料庫，請再按一次'}
+}
+async function pkWritePlayer(){
+  const P=S.pk;
+  await putJSON(pkRef(P.room+'/players/'+P.seat),{level:P.level,best:P.best||{},at:P.at||{},updated:Date.now()});
+  await putJSON(pkRef(P.room+'/touched'),Date.now());
+}
+
+/* ----- camera scan (jsQR) ----- */
+function pkScanStop(){clearTimeout(pkCamT);pkCamT=0;if(pkCam){pkCam.getTracks().forEach(t=>t.stop());pkCam=null}const v=$('#pk-video');if(v)v.srcObject=null;$('#pk-scan').hidden=true}
+async function pkScanStart(){
+  pkScanStop();$('#pk-scan').hidden=false;$('#pk-scan-msg').textContent='請把平板鏡頭對準電視上的 QR 碼';
+  if(typeof jsQR!=='function'){$('#pk-scan-msg').textContent='掃描功能需要網路載入（jsQR 沒有載入）。請按「取消」，改用輸入代碼';return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#pk-scan-msg').textContent='這個瀏覽器打不開相機，請改用輸入代碼';return}
+  let cam=null;
+  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  catch(e){$('#pk-scan-msg').textContent='打不開相機（需要 https 網址，並允許使用相機）。請改用輸入代碼';return}
+  if($('#pk-scan').hidden){cam.getTracks().forEach(t=>t.stop());return}
+  pkCam=cam;const v=$('#pk-video');v.srcObject=cam;try{await v.play()}catch(e){}
+  if(!pkCanvas)pkCanvas=document.createElement('canvas');
+  const cx=pkCanvas.getContext('2d',{willReadFrequently:true});
+  const loop=()=>{
+    if(!pkCam)return;
+    if(v.readyState>=2&&v.videoWidth){
+      const sc=Math.min(1,480/v.videoWidth),w=Math.round(v.videoWidth*sc),h=Math.round(v.videoHeight*sc);
+      pkCanvas.width=w;pkCanvas.height=h;cx.drawImage(v,0,0,w,h);
+      const im=cx.getImageData(0,0,w,h),code=jsQR(im.data,w,h,{inversionAttempts:'dontInvert'});
+      const room=code&&pkParse(code.data);
+      if(room){pkScanStop();pkJoinRoom(room);return}
+    }
+    pkCamT=setTimeout(loop,150);
+  };
+  loop();
+}
+
+/* ----- student PK map ----- */
+function pkOpenMe(){
+  pkStopTimers();pkScanStop();
+  if(!S.pk){pkOpenHome();return}
+  $('#me-seat').textContent=S.pk.seat;
+  setScene(SC0);show('scr-pk-me');
+  $('#me-msg').textContent='';pkMeTick();pkTickT=setInterval(pkMeTick,PK_TICK);
+}
+async function pkMeTick(){
+  if(!S.pk)return;
+  try{
+    const r=await pkGet(S.pk.room);
+    if(!r||pkExpired(r)){pkStopTimers();$('#me-msg').textContent='房間已過期或不存在，請回首頁重新加入';return}
+    pkLast=r;
+    const mine=(r.players||{})[S.pk.seat];
+    if(mine){S.pk.level=Math.min(PK_NLV-1,mine.level|0);S.pk.best=mine.best||{};S.pk.at=mine.at||{};save()}
+    pkMeRender(r);
+    if(r.start&&r.start!==pkSeenStart&&r.start>Date.now()-1500&&!r.ended&&!(G&&G.running)){
+      pkSeenStart=r.start;
+      pkCountdown(r.start,()=>{if(!(G&&G.running)&&S.pk)pkPlay(S.pk.level)});
+    }
+  }catch(e){$('#me-msg').textContent='連不上雲端資料庫，等一下會自動重試'}
+}
+function pkMeRender(r){
+  const ended=!!(r&&r.ended),mine=S.pk,list=r?pkPlayers(r):[],lords=pkLordsOf(list);
+  $('#me-ended').hidden=!ended;
+  const done=pkCleared({best:mine.best||{}})>=PK_NLV,cur=PK_LV[Math.min(PK_NLV-1,mine.level)];
+  pkSet('#me-next',done?'<p class="pkseat">🎉 你已經闖完全部 10 關了！點下面的關卡可以再挑戰</p>'
+    :`<p class="pkseat">下一關：第 ${cur.id} 關 ${cur.item} ${esc(cur.name)}</p><p class="note-s">${esc(cur.desc)}</p><button class="btn big go" id="me-go" type="button" ${ended?'disabled':''}>▶ 開始挑戰</button>`);
+  if(!done&&$('#me-go'))$('#me-go').onclick=()=>pkPlay(S.pk.level);
+  pkSet('#me-path',PK_LV.map(L=>{const i=L.idx,locked=i>mine.level,b=(mine.best||{})[i],has=typeof b==='number',isLord=!!(lords[i]&&lords[i].seat===mine.seat);
+    return `<button class="pkn${locked?' lock':''}${i===mine.level?' cur':''}" data-pk="${i}" type="button" ${locked||ended?'disabled':''}><span class="pno">第 ${L.id} 關</span><span class="pnm">${L.item} ${esc(L.name)}</span><span class="pcrown">${locked?'未解鎖':has?`我的最高 ${b}%${b>=PK_PASS?' ✅':''}`:'還沒挑戰'}</span>${isLord?'<span class="pcrown">👑 你是領主</span>':''}</button>`}).join(''));
+  $$('#me-path [data-pk]').forEach(b=>b.onclick=()=>pkPlay(+b.dataset.pk));
+}
+function pkPlay(idx){
+  if(!S.pk)return;
+  if(G&&G.running)return;
+  if(pkLast&&pkLast.ended){toast('比賽已經結束了');return}
+  if(idx>S.pk.level){toast('這一關還沒解鎖');return}
+  const L=PK_LV[idx],prev=idx>0?PK_LV[idx-1].newp:[],weights={};
+  L.pool.forEach(p=>weights[p]=L.newp.includes(p)?3:prev.includes(p)?1.6:1);
+  if(weights.qr)weights.qr*=.6;
+  launch({mode:'level',sight:false,lv:L,map:L.map,title:`PK 第${L.id}關 ${L.name}`,animal:L.animal,item:L.item,pool:L.pool,weights,required:L.newp,bpm:L.bpm,nRounds:8,teams:1,sc:L.sc,pk:{idx,room:S.pk.room,seat:S.pk.seat}});
+}
+
+/* ----- after a PK level: submit this seat's result ----- */
+async function pkSubmit(gp,acc){
+  const r=await pkGet(gp.room);
+  if(!r||pkExpired(r))return {state:'expired'};
+  if(r.ended)return {state:'ended'};
+  const best=Object.assign({},S.pk.best||{}),at=Object.assign({},S.pk.at||{});
+  if(typeof best[gp.idx]!=='number'||acc>best[gp.idx]){best[gp.idx]=acc;at[gp.idx]=Date.now()}
+  const before=S.pk.level;let level=before;
+  if(acc>=PK_PASS&&gp.idx===level&&level<PK_NLV-1)level++;
+  S.pk.best=best;S.pk.at=at;S.pk.level=level;save();
+  await pkWritePlayer();
+  return {state:'ok',pass:acc>=PK_PASS,advanced:level>before,level};
+}
+async function pkSubmitShow(gp,acc){
+  const el=$('#pk-res');if(!el)return;
+  try{
+    const out=await pkSubmit(gp,acc);
+    if(out.state==='ended'){el.innerHTML='🔒 比賽已經結束，這次成績沒有送出';return}
+    if(out.state==='expired'){el.innerHTML='房間已過期，這次成績沒有送出';return}
+    el.innerHTML=out.advanced?`🎉 過關！第 ${out.level+1} 關「${esc(PK_LV[out.level].name)}」解鎖了`
+      :out.pass?'✅ 這一關通過了！成績已更新'
+      :`再練習一次！達到 ${PK_PASS}% 就能過關（練習不扣分）`;
+  }catch(e){el.textContent='成績送出失敗，請確認網路後再玩一次'}
+}
+
+/* ----- wiring ----- */
+$('#b-pk').onclick=()=>{ensureAC();pkOpenHome()};
+$('#pk-host').onclick=pkHostNew;
+$('#pk-join').onclick=()=>pkOpenJoin('');
+$('#tv-home').onclick=()=>{pkStopTimers();pkOpenHome()};
+$('#tv-start').onclick=pkTvStart;
+$('#tv-end').onclick=pkTvEnd;
+$('#pj-back').onclick=()=>{if(!$('#pj-step2').hidden){$('#pj-step2').hidden=true;$('#pj-step1').hidden=false;pkJ=null}else pkOpenHome()};
+$('#pj-scan').onclick=pkScanStart;
+$('#pk-scan-x').onclick=pkScanStop;
+$('#pj-go').onclick=()=>pkJoinRoom($('#pj-code').value);
+$('#pj-code').addEventListener('keydown',e=>{if(e.key==='Enter')pkJoinRoom($('#pj-code').value)});
+$('#me-home').onclick=()=>{pkStopTimers();pkOpenHome()};
+$('#me-leave').onclick=()=>{if(!confirm('要離開這個房間嗎？（這個座號的成績會留在資料庫）'))return;pkStopTimers();S.pk=null;save();pkOpenHome()};
+// deep link: the QR code opens <page>?pk=ROOM; jump straight to joining (after the normal boot has finished)
+const PK_DEEP=(location.search.match(/[?&]pk=([A-Za-z0-9]{4})(?![A-Za-z0-9])/i)||[])[1];
+if(PK_DEEP)setTimeout(()=>pkOpenJoin(PK_DEEP.toUpperCase()),900);
+// hidden test hook: only with ?pkdebug in the URL; never enabled by default
+if(/[?&]pkdebug\b/.test(location.search))window.__pkdbg={
+  state:()=>({pk:S.pk,host:S.pkHost,last:pkLast,G:G?{pk:G.pk,running:G.running,mode:G.mode,teams:G.teams,title:G.title}:null}),
+  levels:()=>PK_LV.map(l=>({id:l.id,newp:l.newp,pool:l.pool,bpm:l.bpm})),
+  play:i=>pkPlay(i),
+  openTv:c=>pkOpenTv(c),
+  finishWith(pct){ // fakes the accuracy of the running game (exact percentage), then runs the real finish()
+    if(!G)return;const tot=G.exp.filter((x,k)=>mine(0,k)).length||1;let pick=null;
+    for(let p=0;p<=tot&&!pick;p++)for(let g=0;g<=tot-p;g++)if(Math.round(100*(p+.6*g)/tot)===pct){pick={p,g};break}
+    Object.assign(G.stats[0],pick||{p:Math.round(pct*tot/100),g:0},{m:0,x:0});finish();return Math.round(acc(G.stats[0],0)*100)},
+  submit:(idx,a)=>pkSubmit({room:S.pk.room,seat:S.pk.seat,idx},a)
+};
 
 /* ================= settings ================= */
 let calOn=false,calClicks=[],calTaps=[];
