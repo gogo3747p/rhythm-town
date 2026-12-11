@@ -2842,7 +2842,8 @@ const PK_LV=Array.from({length:PK_NLV},(_,i)=>{
 });
 let pkJ=null, pkLast=null, pkTvCode='', pkTvT=0, pkBeatT=0, pkTickT=0, pkCD=0, pkSeenStart=0, pkLordSeats=[], pkCeleb={}, pkCam=null, pkCamT=0, pkCanvas=null;
 function pkSet(el,html){const e=typeof el==='string'?$(el):el;if(e&&e._pk!==html){e._pk=html;e.innerHTML=html}}
-function pkDB(){return S.sync&&S.sync.url?String(S.sync.url).trim().replace(/\/+$/,''):''}
+const PK_DEFAULT_DB='https://tempofarm-1-default-rtdb.asia-southeast1.firebasedatabase.app';
+function pkDB(){const u=S.sync&&S.sync.url?String(S.sync.url).trim():PK_DEFAULT_DB;return u.replace(/\/+$/,'')}
 function pkRef(p){return pkDB()+'/pk/'+p+'.json'}
 function pkGet(p){return getJSON(pkRef(p))}
 function pkRand(){let s='';for(let i=0;i<4;i++)s+=PK_CHARS[Math.floor(Math.random()*PK_CHARS.length)];return s}
