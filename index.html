@@ -578,6 +578,26 @@ details summary{cursor:pointer;font-weight:700;color:var(--t2)}
 #pk-cd{pointer-events:none;background:rgba(59,42,82,.35)}
 .pkcdn{font-family:var(--f-num);font-weight:700;font-size:min(40vmin,300px);line-height:1;color:var(--sun);-webkit-text-stroke:min(1.4vmin,10px) var(--ink);paint-order:stroke fill}
 .pkcdn.go{font-family:var(--f-disp);font-weight:400;font-size:min(20vmin,170px);color:var(--grass)}
+
+/* PK map scene (v2) */
+.pkpath{display:block;position:relative;height:min(60vh,560px);min-height:360px;padding:0;overflow:hidden;border-radius:22px}
+.pkbg{position:absolute;inset:0;width:100%;height:100%}
+#tv-nodes{position:absolute;inset:0}
+#tv-nodes .pkn{position:absolute;transform:translate(-50%,-50%);width:17%;min-height:0;padding:.45em .35em;font-size:clamp(11px,1.05vw,17px)}
+.pkflag{position:absolute;font-family:var(--f-disp);font-weight:700;color:#fff;background:#ff8fab;border:3px solid var(--ink);border-radius:10px;padding:.15em .6em;box-shadow:0 3px 0 var(--ink);font-size:clamp(12px,1.2vw,18px)}
+.pkflag.s{left:2%;top:3%;transform:rotate(-4deg)}
+.pkflag.g{right:2%;bottom:4%;background:#ffd166;color:var(--ink);transform:rotate(3deg)}
+.pkboard{padding:.7em 1em}
+#tv-board{display:flex;gap:.6em;overflow-x:auto;padding:.3em .1em}
+.pkchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.1em;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:.35em .6em;box-shadow:0 3px 0 var(--ink);min-width:6.4em;font-size:.95em}
+.pkchip .pav{font-size:2em;line-height:1.1}
+.pkchip b{font-family:var(--f-num)}
+.pkchip .pv{font-size:.85em;color:var(--ink-soft)}
+.pkintro{position:fixed;inset:0;background:rgba(40,30,60,.55);display:grid;place-items:center;z-index:60;padding:16px}
+.pkintro[hidden]{display:none}
+.pkintro-card{max-width:680px;width:100%;max-height:90vh;overflow:auto}
+.pkintro-card ol{font-size:1.1em;line-height:1.75;padding-left:1.4em}
+.pkintro-card .btn{margin-top:.6em}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -822,6 +842,20 @@ details summary{cursor:pointer;font-weight:700;color:var(--t2)}
       <p class="err" id="pk-home-msg"></p>
     </div>
   </section>
+  <div id="pk-intro" class="pkintro" hidden>
+    <div class="card pkintro-card">
+      <h2>🗺️ PK 闖關玩法</h2>
+      <ol>
+        <li><b>老師</b>在電視上開房間，畫面會出現 QR 碼和 4 個字的房間代碼。</li>
+        <li><b>同學</b>用平板按「📷 掃描加入」對準電視的 QR 碼；掃不到就輸入 4 個字。</li>
+        <li>點自己的<b>座號</b>（例如 08），不用打名字。</li>
+        <li>依序闖關：正確率達到 <b>80%</b> 就解鎖下一關，<b>不能跳關</b>；低於 60% 再練習一次。</li>
+        <li>每一關正確率最高的人成為 <b>👑 領主</b>，座號會留在那一關。</li>
+        <li>排行榜依<b>過關數</b>排名，過關數相同時看<b>平均正確率</b>。</li>
+      </ol>
+      <button class="btn big go" id="pk-intro-ok" type="button">知道了，開始！</button>
+    </div>
+  </div>
   <section id="scr-pk-tv" class="screen" hidden>
     <div class="bar"><button class="btn sm alt" id="tv-home" type="button">← PK 首頁</button><h2>闖關地圖</h2><span class="spacer"></span><span class="sc" id="tv-count"></span></div>
     <div class="pktv">
@@ -835,7 +869,22 @@ details summary{cursor:pointer;font-weight:700;color:var(--t2)}
         <p class="err" id="tv-msg"></p>
       </div>
       <div class="pkmain">
-        <div class="card pkpath" id="tv-path"></div>
+        <div class="card pkpath" id="tv-path">
+          <svg class="pkbg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="pksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9ff"/><stop offset=".65" stop-color="#eaf9dc"/></linearGradient></defs>
+            <rect width="1000" height="560" fill="url(#pksky)"/>
+            <g fill="#fff" opacity=".92"><ellipse cx="150" cy="60" rx="70" ry="22"/><ellipse cx="215" cy="48" rx="50" ry="22"/><ellipse cx="770" cy="72" rx="80" ry="24"/><ellipse cx="835" cy="58" rx="52" ry="20"/></g>
+            <path d="M0 330 Q250 270 500 325 T1000 300 V560 H0Z" fill="#b5e8a0"/>
+            <path d="M0 420 Q300 370 600 420 T1000 410 V560 H0Z" fill="#8ed67f"/>
+            <path d="M100 170 L900 170 C990 170 990 400 900 400 L100 400" fill="none" stroke="#fff6e0" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M100 170 L900 170 C990 170 990 400 900 400 L100 400" fill="none" stroke="#e7c58c" stroke-width="20" stroke-dasharray="2 16" stroke-linecap="round"/>
+            <g><rect x="30" y="470" width="14" height="40" fill="#8a5a3c"/><circle cx="37" cy="458" r="34" fill="#3f9c4f"/></g>
+            <g><rect x="930" y="500" width="14" height="36" fill="#8a5a3c"/><circle cx="937" cy="490" r="30" fill="#3f9c4f"/></g>
+            <g><rect x="470" y="505" width="12" height="32" fill="#8a5a3c"/><circle cx="476" cy="496" r="26" fill="#3f9c4f"/></g>
+          </svg>
+          <span class="pkflag s">START</span><span class="pkflag g">GOAL</span>
+          <div id="tv-nodes"></div>
+        </div>
         <div class="card pkboard"><h3 class="sec-t">排行榜（前 10 名）</h3><div id="tv-board"></div></div>
       </div>
     </div>
@@ -2913,14 +2962,18 @@ async function pkTvTick(){
     $('#tv-end').disabled=!!r.ended;$('#tv-ended').hidden=!r.ended;
   }catch(e){$('#tv-msg').textContent='連不上雲端資料庫，等一下會自動重試'}
 }
+const PK_AV=['🐶','🐱','🐰','🐼','🦊','🐻','🐸','🐧','🐯','🐨'];
+function pkPos(i){const row=Math.floor(i/5),col=i%5;return [row===0?10+col*20:90-col*20,row===0?30:71]}
+function pkShowIntro(){$('#pk-intro').hidden=false}
+$('#pk-intro-ok').onclick=()=>{$('#pk-intro').hidden=true};
 function pkRenderTv(r){
   const list=pkPlayers(r),lords=pkLordsOf(list),now=Date.now();
   if(pkLordSeats.length){for(let i=0;i<PK_NLV;i++){const a=pkLordSeats[i],b=lords[i]&&lords[i].seat;if(b&&b!==a){pkCeleb[i]=now+2600;toast(`第 ${i+1} 關：${b} 號成為新領主！👑`)}}}
   pkLordSeats=lords.map(w=>w?w.seat:null);
-  pkSet('#tv-path',PK_LV.map(L=>{const i=L.idx,here=list.filter(p=>p.level===i),w=lords[i],cel=(pkCeleb[i]||0)>now;
-    return `<div class="pkn${cel?' celebrate':''}" style="--c:${AN[L.animal].c}"><span class="pno">第 ${L.id} 關</span><span class="pnm">${L.item} ${esc(L.name)}</span><span class="pcrown">${w?`👑 ${esc(w.seat)} 號・${w.a}%`:'領主：還沒有'}</span><span class="pseats">${here.length?here.map(p=>`<i>${esc(p.seat)}</i>`).join(''):'<small>（目前沒有人）</small>'}</span></div>`}).join(''));
+  pkSet('#tv-nodes',PK_LV.map(L=>{const i=L.idx,here=list.filter(p=>p.level===i),w=lords[i],cel=(pkCeleb[i]||0)>now;
+    return `<div class="pkn${cel?' celebrate':''}" style="--c:${AN[L.animal].c};left:${pkPos(L.idx)[0]}%;top:${pkPos(L.idx)[1]}%"><span class="pno">第 ${L.id} 關</span><span class="pnm">${L.item} ${esc(L.name)}</span><span class="pcrown">${w?`👑 ${esc(w.seat)} 號・${w.a}%`:'領主：還沒有'}</span><span class="pseats">${here.length?here.map(p=>`<i>${esc(p.seat)}</i>`).join(''):'<small>（目前沒有人）</small>'}</span></div>`}).join(''));
   const rk=pkRank(list).slice(0,10);
-  pkSet('#tv-board',rk.length?rk.map((p,n)=>`<div class="pkrow"><span class="pos">${n+1}</span><span class="sx">${esc(p.seat)} 號</span><span>${pkCleared(p)}/${PK_NLV} 關・${pkCleared(p)>=PK_NLV?'全部完成！':'目前第 '+(p.level+1)+' 關'}</span><span class="pv">平均 ${pkAvg(p)}%</span></div>`).join(''):'<p class="note-s">還沒有同學加入</p>');
+  pkSet('#tv-board',rk.length?rk.map((p,n)=>`<div class="pkchip"><span class="pav">${PK_AV[Number(p.seat)%10]}</span><b>${esc(p.seat)} 號</b><span>${pkCleared(p)}/${PK_NLV} 關${pkCleared(p)>=PK_NLV?' 🎉':''}</span><span class="pv">${n===0?'🥇 ':''}平均 ${pkAvg(p)}%</span></div>`).join(''):'<p class="note-s">還沒有同學加入</p>');
   $('#tv-count').textContent=`已加入 ${list.length} 人`;
 }
 async function pkTvStart(){
@@ -3080,7 +3133,7 @@ async function pkSubmitShow(gp,acc){
 }
 
 /* ----- wiring ----- */
-$('#b-pk').onclick=()=>{ensureAC();pkOpenHome()};
+$('#b-pk').onclick=()=>{ensureAC();pkOpenHome();pkShowIntro()};
 $('#pk-host').onclick=pkHostNew;
 $('#pk-join').onclick=()=>pkOpenJoin('');
 $('#tv-home').onclick=()=>{pkStopTimers();pkOpenHome()};
@@ -3095,7 +3148,7 @@ $('#me-home').onclick=()=>{pkStopTimers();pkOpenHome()};
 $('#me-leave').onclick=()=>{if(!confirm('要離開這個房間嗎？（這個座號的成績會留在資料庫）'))return;pkStopTimers();S.pk=null;save();pkOpenHome()};
 // deep link: the QR code opens <page>?pk=ROOM; jump straight to joining (after the normal boot has finished)
 const PK_DEEP=(location.search.match(/[?&]pk=([A-Za-z0-9]{4})(?![A-Za-z0-9])/i)||[])[1];
-if(PK_DEEP)setTimeout(()=>pkOpenJoin(PK_DEEP.toUpperCase()),900);
+if(PK_DEEP)setTimeout(()=>{pkOpenJoin(PK_DEEP.toUpperCase());pkShowIntro()},900);
 // hidden test hook: only with ?pkdebug in the URL; never enabled by default
 if(/[?&]pkdebug\b/.test(location.search))window.__pkdbg={
   state:()=>({pk:S.pk,host:S.pkHost,last:pkLast,G:G?{pk:G.pk,running:G.running,mode:G.mode,teams:G.teams,title:G.title}:null}),
