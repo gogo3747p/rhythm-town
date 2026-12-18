@@ -1669,8 +1669,9 @@ function cloudOn(){return !!(SYNC&&S.sync&&S.sync.on&&S.sync.url&&S.sync.room)}
 function roomURL(p){return S.sync.url.replace(/\/+$/,'')+'/rhythmtown/'+S.sync.room+(p||'')+'.json'}
 function setSync(st,msg){if(!SYNC)return;SYNC.status=st;SYNC.msg=msg||'';drawSyncStatus()}
 function syncSoon(){if(!cloudOn())return;clearTimeout(SYNC.t);SYNC.t=setTimeout(syncPush,1200)}
-async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-async function putJSON(u,body){const r=await fetch(u,{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status)}
+function fetchT(u,o,ms){const c=typeof AbortController==='function'?new AbortController():null;const t=c?setTimeout(()=>c.abort(),ms||10000):0;return fetch(u,Object.assign({},o||{},c?{signal:c.signal}:{})).finally(()=>clearTimeout(t))}
+async function getJSON(u){const r=await fetchT(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function putJSON(u,body){const r=await fetchT(u,{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status)}
 function syncRefreshUI(){
   if(G&&G.running)return;
   try{refreshAfterClass()}catch(e){}
@@ -2430,7 +2431,7 @@ function phaseOf(bar){
   return {type:q===0?'demo':o===G.rb-1?'resp':'ready',r};
 }
 function schedule(){
-  if(!G||!G.running)return;
+  if(!G||!G.running||G.paused)return;
   const ahead=AC.currentTime+.2;
   while(G.nextBeat<G.totalBeats){
     const t=G.t0+G.nextBeat*G.spb;if(t>ahead)break;
@@ -2526,15 +2527,16 @@ function frame(){
   if(G&&G.running)requestAnimationFrame(frame);
 }
 function watchdog(){
-  if(G.paused){G.wdT=0;G.stallT=0;G.lastCT=0;return true}
+  if(G.paused){G.wdT=0;G.stallT=0;G.lastCT=0;return false}
   const pn=performance.now(),ct=AC.currentTime;
+  if(G.grace&&pn<G.grace){G.lastCT=0;G.stallT=0;G.wdT=0;if(AC.state!=='running')try{AC.resume()}catch(e){}return AC.state==='running'}
   if(AC.state!=='running'){if(!G.wdT)G.wdT=pn;try{AC.resume()}catch(e){}if(pn-G.wdT>800)audioLost();return false}
   G.wdT=0;
   if(G.lastCT&&ct===G.lastCT){if(!G.stallT)G.stallT=pn;if(pn-G.stallT>900){audioLost();return false}}else G.stallT=0;
   G.lastCT=ct;return true;
 }
 function audioLost(){
-  G.paused=true;G.wdT=0;G.stallT=0;G.lastCT=0;try{AC.suspend()}catch(e){}
+  freezeGame();G.wdT=0;G.stallT=0;G.lastCT=0;
   showPauseRhythm();$('#pause-msg').textContent='聲音被中斷了（可能切換了喇叭、藍牙，或其他 App 用了聲音）。按「繼續」就能接著玩。';
   $('#pause-ov').hidden=false;
 }
@@ -2852,12 +2854,42 @@ function finish(){
 
 /* pause */
 function showPauseRhythm(){clearBig();$('#scr-play').classList.add('paused');const svg=$('#nota svg');if(svg){G.hidWas=svg.classList.contains('hide');svg.classList.remove('hide')}}
-function pause(){if(!G||!G.running||G.paused)return;G.paused=true;AC.suspend();$('#pause-msg').textContent='看著上面的節奏，一起練習拍拍看！';showPauseRhythm();$('#pause-ov').hidden=false}
+/* Pause freezes the game clock instead of suspending the AudioContext:
+   iPad Safari often fails to resume a suspended context (frozen clock / no sound). */
+function freezeGame(){
+  if(!G||G.paused)return;
+  G.paused=true;G.pauseAt=AC.currentTime;
+  try{const old=G.out;old.gain.cancelScheduledValues(AC.currentTime);old.gain.setValueAtTime(0,AC.currentTime);setTimeout(()=>{try{old.disconnect()}catch(e){}},300)}catch(e){}
+  try{G.out=AC.createGain();G.out.connect(master)}catch(e){}
+  G.nextBeat=Math.max(0,Math.min(G.totalBeats,Math.floor((G.pauseAt-G.t0)/G.spb)+1));
+}
+function shiftGame(d){
+  if(!(d>0))return;
+  G.t0+=d;G.exp.forEach(x=>x.T+=d);if(G.goalAt)G.goalAt+=d;
+  (G.jumps||[]).forEach(j=>{if(j)j.t0+=d});if(G.bonk)G.bonk=G.bonk.map(v=>v+d);
+  (G.fx||[]).forEach(f=>f.t0+=d);(G.banners||[]).forEach(b=>b.t0+=d);
+  if(G.lastOn)G.lastOn=G.lastOn.map(v=>v+d);
+}
+let resuming=false;
+async function resumeGame(){
+  if(!G||!G.running||!G.paused||resuming)return;
+  resuming=true;const btn=$('#b-resume');btn.disabled=true;
+  try{
+    ensureAC();
+    if(AC.state!=='running'){try{await Promise.race([AC.resume(),new Promise(r=>setTimeout(r,1500))])}catch(e){}}
+    if(AC.state!=='running'){$('#pause-msg').textContent='聲音還沒準備好，請再按一次「繼續」。如果一直不行，可以按「重新開始」。';return}
+    shiftGame(AC.currentTime-G.pauseAt);
+    G.paused=false;G.lastCT=0;G.stallT=0;G.wdT=0;G.lastPN=0;G.grace=performance.now()+1500;
+    $('#pause-ov').hidden=true;$('#scr-play').classList.remove('paused');
+    const svg=$('#nota svg');if(svg&&G.hidWas)svg.classList.add('hide');G.hidWas=false;
+    schedule();wake();
+  }finally{resuming=false;btn.disabled=false}
+}
+function pause(){if(!G||!G.running||G.paused)return;freezeGame();$('#pause-msg').textContent='看著上面的節奏，一起練習拍拍看！';showPauseRhythm();$('#pause-ov').hidden=false}
 $('#b-pause').onclick=pause;
-$('#b-resume').onclick=()=>{ensureAC();AC.resume().catch(()=>{});G.paused=false;G.lastCT=0;G.stallT=0;G.wdT=0;$('#pause-ov').hidden=true;$('#scr-play').classList.remove('paused');
-  const svg=$('#nota svg');if(svg&&G.hidWas)svg.classList.add('hide');G.hidWas=false;wake()};
-$('#b-restart').onclick=()=>{const c=G;$('#pause-ov').hidden=true;AC.resume().then(()=>launch(Object.assign({},c,{nRounds:c.baseRounds})))};
-$('#b-quit').onclick=()=>{const c=G;$('#pause-ov').hidden=true;stopGame();c.pk?pkOpenMe():(c.mode==='level'?openIntro(c.lv.id):openCustom())};
+$('#b-resume').onclick=()=>{resumeGame()};
+$('#b-restart').onclick=()=>{const c=G;if(!c)return;$('#pause-ov').hidden=true;ensureAC();Promise.race([AC.resume().catch(()=>{}),new Promise(r=>setTimeout(r,1000))]).then(()=>launch(Object.assign({},c,{nRounds:c.baseRounds})))};
+$('#b-quit').onclick=()=>{const c=G;if(!c)return;$('#pause-ov').hidden=true;stopGame();c.pk?pkOpenMe():(c.mode==='level'?openIntro(c.lv.id):openCustom())};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(G&&G.running)wake()});
 function wake(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(G)G.wl=l}).catch(()=>{})}catch(e){}}
 
@@ -2876,7 +2908,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ================= PK 闖關地圖（老師電視 + 學生平板，共用同一個 Firebase 資料庫） ================= */
-const PK_TTL=30*60e3, PK_PASS=80, PK_NLV=10, PK_TICK=2000, PK_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PK_TTL=3*3600e3, PK_PASS=80, PK_NLV=10, PK_TICK=2000, PK_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const PK_SEATS=Array.from({length:40},(_,i)=>String(i+1).padStart(2,'0'));
 const PK_NODB='還沒有連到雲端資料庫。請先到「設定 → 跨裝置同步」填入資料庫網址並連線（老師電視和同學平板都要連）。';
 const PK_EXTRA=[
@@ -2905,6 +2937,15 @@ function pkBestAt(p,i){const v=p.best[i];return typeof v==='number'?v:null}
 function pkCleared(p){let n=0;for(let i=0;i<PK_NLV;i++){const v=pkBestAt(p,i);if(v!==null&&v>=PK_PASS)n++}return n}
 function pkAvg(p){let s=0,n=0;for(let i=0;i<PK_NLV;i++){const v=pkBestAt(p,i);if(v!==null){s+=v;n++}}return n?Math.round(s/n):0}
 // lord = highest accuracy on that level; ties go to the earlier achiever (smaller at-time), then smaller seat
+function pkMerge(a,b){a=a||{};b=b||{};const best={},at={};
+  for(let i=0;i<PK_NLV;i++){const x=(a.best||{})[i],y=(b.best||{})[i],xn=typeof x==='number',yn=typeof y==='number';
+    if(xn&&(!yn||x>=y)){best[i]=x;if((a.at||{})[i])at[i]=a.at[i]}else if(yn){best[i]=y;if((b.at||{})[i])at[i]=b.at[i]}}
+  let level=Math.max(a.level|0,b.level|0);
+  let need=0;while(need<PK_NLV-1&&typeof best[need]==='number'&&best[need]>=PK_PASS)need++;level=Math.max(level,need);
+  return {level:Math.min(PK_NLV-1,level),best,at}}
+let pkMeBusy=false,pkTvBusy=false,pkWake=null;
+function pkWakeOn(){try{if(navigator.wakeLock&&!pkWake)navigator.wakeLock.request('screen').then(w=>{pkWake=w;w.addEventListener('release',()=>{pkWake=null})}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pk&&!$('#scr-pk-me').hidden)pkWakeOn()});
 function pkLordsOf(list){return Array.from({length:PK_NLV},(_,i)=>{let w=null;list.forEach(p=>{const a=pkBestAt(p,i);if(a===null)return;const t=p.at[i]||p.updated||0;if(!w||a>w.a||(a===w.a&&(t<w.t||(t===w.t&&p.seat<w.seat))))w={seat:p.seat,a,t}});return w})}
 function pkRank(list){return list.slice().sort((a,b)=>(pkCleared(b)-pkCleared(a))||(pkAvg(b)-pkAvg(a))||(a.seat<b.seat?-1:1))}
 function pkCountdown(at,done){
@@ -2953,14 +2994,17 @@ async function pkOpenTv(code){
   pkBeatT=setInterval(()=>{putJSON(pkRef(code+'/touched'),Date.now()).catch(()=>{})},60e3);
 }
 async function pkTvTick(){
-  if(!pkTvCode)return;
+  if(!pkTvCode||pkTvBusy)return;
+  pkTvBusy=true;
   try{
     const r=await pkGet(pkTvCode);
     if(!r){$('#tv-msg').textContent='找不到這個房間，請回首頁重新開房';clearInterval(pkTvT);return}
     if(pkExpired(r)){$('#tv-msg').textContent='這個房間已過期（超過 30 分鐘沒有動靜）。請回首頁開新房間';clearInterval(pkTvT);return}
     pkLast=r;pkRenderTv(r);
     $('#tv-end').disabled=!!r.ended;$('#tv-ended').hidden=!r.ended;
-  }catch(e){$('#tv-msg').textContent='連不上雲端資料庫，等一下會自動重試'}
+    if(!r.ended)$('#tv-msg').textContent='';
+  }catch(e){$('#tv-msg').textContent='網路不穩，等一下會自動重試'}
+  finally{pkTvBusy=false}
 }
 const PK_AV=['🐶','🐱','🐰','🐼','🦊','🐻','🐸','🐧','🐯','🐨'];
 function pkPos(i){const row=Math.floor(i/5),col=i%5;return [row===0?10+col*20:90-col*20,row===0?30:71]}
@@ -3025,7 +3069,8 @@ async function pkTake(seat){
     if(!r||pkExpired(r)){msg.textContent='房間已過期，請回上一步重新加入';return}
     if(r.ended){msg.textContent='比賽已經結束';return}
     const old=(r.players||{})[seat]||null;
-    S.pk={room:pkJ.room,seat,level:old?Math.min(PK_NLV-1,old.level|0):0,best:(old&&old.best)||{},at:(old&&old.at)||{}};
+    const same=S.pk&&S.pk.room===pkJ.room&&S.pk.seat===seat?S.pk:null,m=pkMerge(same,old);
+    S.pk={room:pkJ.room,seat,level:m.level,best:m.best,at:m.at};
     await pkWritePlayer();save();pkOpenMe();
   }catch(e){msg.textContent='連不上雲端資料庫，請再按一次'}
 }
@@ -3067,23 +3112,30 @@ function pkOpenMe(){
   pkStopTimers();pkScanStop();
   if(!S.pk){pkOpenHome();return}
   $('#me-seat').textContent=S.pk.seat;
-  setScene(SC0);show('scr-pk-me');
+  setScene(SC0);show('scr-pk-me');pkWakeOn();
   $('#me-msg').textContent='';pkMeTick();pkTickT=setInterval(pkMeTick,PK_TICK);
 }
 async function pkMeTick(){
-  if(!S.pk)return;
+  if(!S.pk||pkMeBusy||(G&&G.running))return;
+  pkMeBusy=true;
   try{
     const r=await pkGet(S.pk.room);
+    if(!S.pk||(G&&G.running))return;
     if(!r||pkExpired(r)){pkStopTimers();$('#me-msg').textContent='房間已過期或不存在，請回首頁重新加入';return}
     pkLast=r;
     const mine=(r.players||{})[S.pk.seat];
-    if(mine){S.pk.level=Math.min(PK_NLV-1,mine.level|0);S.pk.best=mine.best||{};S.pk.at=mine.at||{};save()}
+    if(mine){const m=pkMerge(S.pk,mine),ch=JSON.stringify(m)!==JSON.stringify({level:S.pk.level,best:S.pk.best,at:S.pk.at});
+      if(ch){S.pk.level=m.level;S.pk.best=m.best;S.pk.at=m.at;save()}
+      if(m.level>(mine.level|0)||Object.keys(m.best).some(k=>m.best[k]!==(mine.best||{})[k]))pkWritePlayer().catch(()=>{})}
+    else if(!r.ended)pkWritePlayer().catch(()=>{});
     pkMeRender(r);
     if(r.start&&r.start!==pkSeenStart&&r.start>Date.now()-1500&&!r.ended&&!(G&&G.running)){
       pkSeenStart=r.start;
       pkCountdown(r.start,()=>{if(!(G&&G.running)&&S.pk)pkPlay(S.pk.level)});
     }
-  }catch(e){$('#me-msg').textContent='連不上雲端資料庫，等一下會自動重試'}
+    $('#me-msg').textContent='';
+  }catch(e){$('#me-msg').textContent='網路不穩，等一下會自動重試（你的進度都還在）'}
+  finally{pkMeBusy=false}
 }
 function pkMeRender(r){
   const ended=!!(r&&r.ended),mine=S.pk,list=r?pkPlayers(r):[],lords=pkLordsOf(list);
@@ -3112,7 +3164,8 @@ async function pkSubmit(gp,acc){
   const r=await pkGet(gp.room);
   if(!r||pkExpired(r))return {state:'expired'};
   if(r.ended)return {state:'ended'};
-  const best=Object.assign({},S.pk.best||{}),at=Object.assign({},S.pk.at||{});
+  const base=pkMerge(S.pk,(r.players||{})[gp.seat]);
+  const best=Object.assign({},base.best),at=Object.assign({},base.at);S.pk.level=base.level;
   if(typeof best[gp.idx]!=='number'||acc>best[gp.idx]){best[gp.idx]=acc;at[gp.idx]=Date.now()}
   const before=S.pk.level;let level=before;
   if(acc>=PK_PASS&&gp.idx===level&&level<PK_NLV-1)level++;
@@ -3148,10 +3201,23 @@ $('#me-home').onclick=()=>{pkStopTimers();pkOpenHome()};
 $('#me-leave').onclick=()=>{if(!confirm('要離開這個房間嗎？（這個座號的成績會留在資料庫）'))return;pkStopTimers();S.pk=null;save();pkOpenHome()};
 // deep link: the QR code opens <page>?pk=ROOM; jump straight to joining (after the normal boot has finished)
 const PK_DEEP=(location.search.match(/[?&]pk=([A-Za-z0-9]{4})(?![A-Za-z0-9])/i)||[])[1];
-if(PK_DEEP)setTimeout(()=>{pkOpenJoin(PK_DEEP.toUpperCase());pkShowIntro()},900);
+setTimeout(async()=>{
+  const want=PK_DEEP?PK_DEEP.toUpperCase():'';
+  if(S.pk&&S.pk.room&&(!want||want===S.pk.room)){
+    try{const r=await pkGet(S.pk.room);if(r&&!pkExpired(r)&&!r.ended){pkOpenMe();toast(`歡迎回來！${S.pk.seat} 號從第 ${(S.pk.level|0)+1} 關繼續`);return}}catch(e){if(want){pkOpenMe();return}}
+  }
+  if(S.pkHost&&!want){try{const r=await pkGet(S.pkHost);if(r&&!pkExpired(r)&&!r.ended){pkOpenTv(S.pkHost);toast('已回到闖關地圖');return}}catch(e){}}
+  if(want){pkOpenJoin(want);pkShowIntro()}
+},900);
 // hidden test hook: only with ?pkdebug in the URL; never enabled by default
 if(/[?&]pkdebug\b/.test(location.search))window.__pkdbg={
   state:()=>({pk:S.pk,host:S.pkHost,last:pkLast,G:G?{pk:G.pk,running:G.running,mode:G.mode,teams:G.teams,title:G.title}:null}),
+  pz:()=>({run:!!(G&&G.running),paused:!!(G&&G.paused),ac:AC&&AC.state,ct:AC&&AC.currentTime,pos:G&&AC?((G.paused&&G.pauseAt!=null?G.pauseAt:AC.currentTime)-G.t0)/G.spb:null,ov:!document.querySelector('#pause-ov').hidden,msg:document.querySelector('#pause-msg').textContent.slice(0,14),scr:[...document.querySelectorAll('section.screen')].filter(s=>!s.hidden).map(s=>s.id).join(',')}),
+  tapNext:()=>new Promise(res=>{const now=AC.currentTime,x=G.exp.find(e=>e.T-G.lat>now+.35&&e.own<0);if(!x)return res(null);const before=JSON.stringify(G.stats[0]);
+    setTimeout(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:' '}));setTimeout(()=>{const s=G.stats[0];res({p:s.p,g:s.g,m:s.m,x:s.x,before})},120)},(x.T+G.lat-AC.currentTime)*1000-(AC.outputLatency||AC.baseLatency||0)*0)}),
+  acSuspend:()=>AC.suspend(),
+  acStuck:()=>{AC.suspend();window.__r0=AC.resume;AC.resume=()=>new Promise(()=>{})},
+  acUnstuck:()=>{if(window.__r0){AC.resume=window.__r0;delete window.__r0}},
   levels:()=>PK_LV.map(l=>({id:l.id,newp:l.newp,pool:l.pool,bpm:l.bpm})),
   play:i=>pkPlay(i),
   openTv:c=>pkOpenTv(c),
